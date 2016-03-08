@@ -38,3 +38,7 @@ UICollectionViewLayout布局对象的子类负责定义的位置,大小,和视�
 UICollectionViewDelegateFlowLayout protocol`
 
 UICollectionViewFlowLayout类是一个具体的布局对象用来实现网格或其他基于行的布局。您可以按原样使用类或与委托基于流的对象,它允许您自定义动态布局信息。
+
+图1 - 1显示集合视图与相关联的核心对象之间的关系。集合视图得到单元显示信息的数据源。数据源和委托对象定制对象所提供的应用程序,用于管理内容,包括单元的选择和凸显。布局对象负责决定在这些单元归属并发送信息给集合视图通过一个或多个布局属性对象的形式。然后集合视图合并布局信息与实际单元(和其他视图)来创建最终的视图呈现。
+
+![图1-1合并内容和布局来创建最终的展示](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/cv_objects_2x.png)
