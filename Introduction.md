@@ -13,4 +13,4 @@
 流布局对象是一个具体的布局对象由UIKit提供。您通常使用流布局对象来实现网格,它包括,行和列的要素,但流布局支持任何类型的线性流。因为这不仅仅是网格,您可以使用流布局创建有趣的内容和灵活的安排都无论有或没有子类化。流布局支持项目的大小不同,可变间距的对象,自定义页眉和页脚,和定制边界而没有子类化。并且子类化允许您调整进流布局类的行为或更多。
 相关章节：
 [使用流布局](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/UsingtheFlowLayout/UsingtheFlowLayout.html#//apple_ref/doc/uid/TP40012334-CH3-SW1)
-### 
+### 手势识别器可用于单元格和布局操作
