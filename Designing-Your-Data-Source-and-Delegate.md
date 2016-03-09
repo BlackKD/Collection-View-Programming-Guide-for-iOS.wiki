@@ -219,3 +219,18 @@ self.selectedBackgroundView = selectedBGView;`
 在使用调色板命令的更多信息,见[文本iOS编程指南](https://developer.apple.com/library/ios/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/Introduction/Introduction.html#//apple_ref/doc/uid/TP40009542)。
 
 
+### 布局之间的过渡
+布局之间的过渡的最简单的方法是使用setCollectionViewLayout:动画:方法。然而,如果你需要控制过渡或想要互动,使用UICollectionViewTransitionLayout对象。
+
+UICollectionViewTransitionLayout类是一种特殊类型的布局,安装集合视图的布局对象当过渡到一个新的布局。具有过渡的布局对象,你可以遵循非线性对象路径,使用一个不同的时间算法,根据传入的触摸事件或移动。标准的类提供了一个线性过渡到一个新的布局,但像UICollectionViewLayout类,UICollectionViewTransitionLayout类可以派生子类来创建任何预期的效果。在这一过程中,你需要实现相同的方法在创建一个自定义布局和让你实现适应来自用户的输入,通常从一个手势识别器。关于创建自定义布局对象的更多信息,请参见创建自定义布局。
+
+UICollectionViewLayout类提供了一些方法来跟踪布局之间的过渡。UICollectionViewTransitionLayout对象跟踪完成过渡通过transitionProgress财产。发生转变,代码定期更新这个属性指示完成比例的过渡。例如,使用像手势识别器UICollectionViewTransitionLayout类与对象,您可以使用布局之间的过渡,允许您创建互动转变。,如果您实现一个自定义布局过渡对象,UICollectionViewTransitionLayout类提供了两个方法来跟踪值有关你的布局:updateValue:forAnimatedKey:valueForAnimatedKey:方法。这些方法跟踪特殊的浮点值,您可以设置和改变过渡期间布局重要的信息交流。例如,如果您使用缩放手势布局之间的转换,您可以使用这些方法来告诉过渡布局对象在视图从一个偏移到另一个。
+
+步骤包括UICollectionViewTransitionLayout对象在应用程序如下: 　　　　
+* 创建一个标准类或您自己的自定义类的实例使用initWithCurrentLayout:nextLayout:方法。　　
+ 
+* 沟通进展定期修改transitionProgress过渡的性质。不要忘记使用集合视图布局的invalidateLayout方法失效后改变过渡的进展。　　
+
+* 实现collectionView:transitionLayoutForOldLayout:newLayout:方法集合视图的委托和返回你的转型布局对象。　　
+
+* 有选择地修改值布局使用updateValue:forAnimatedKey:方法表明改变布局对象相关的值。在本例中为0稳定值。
