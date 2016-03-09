@@ -103,3 +103,25 @@
 
 注意:当从数据源返回的视图,总是返回一个有效的视图。返回nil,即使因为某些原因的观点要求不应该显示,导致断言和应用程序终止,因为布局对象预计有效视图将返回的这些方法。
 
+### 插入、删除和移动部分和条目
+插入、删除或移动一个部分或项目,遵循这些步骤: 　　　　
+* 更新数据源对象中的数据。　　
+* 调用适当的方法的集合视图插入或删除部分或项目。　　
+
+关键是你更新数据源之前通知任何更改的集合视图。假设您的数据源集合视图方法包含当前正确的数据。如果没有,集合视图可能会收到错误的项目从您的数据源或要求项目但是不崩溃你的应用。
+
+当你添加、删除或移动一个项目以编程方式,集合视图的方法自动创建动画,以反映更改。如果你想激活多个一起变化,不过,你必须执行所有插入、删除或移动电话在一个块的块并通过performBatchUpdates:完成:方法。然后批量更新过程的同时你所有的变化,你可以自由组合调用插入、删除或移动项目在同一块。
+
+清单2 - 3显示了一个简单的例子,如何执行批量更新删除当前选中的项。块传递到performBatchUpdates:完成:方法首先调用一个自定义的方法来更新数据源。然后讲述了集合视图删除项目。更新块和块完成您提供同步执行。
+
+`[self.collectionView performBatchUpdates:^{
+   NSArray* itemPaths = [self.collectionView indexPathsForSelectedItems];
+ 
+   // Delete the items from the data source.
+   [self deleteItemsFromDataSourceAtIndexPaths:itemPaths];
+ 
+   // Now delete the items from the collection view.
+   [self.collectionView deleteItemsAtIndexPaths:tempArray];
+} completion:nil];
+`
+
