@@ -77,3 +77,29 @@
 > 如果你实现自己的自定义布局,负责定义您的布局支持的补充意见。布局可以支持任意数量的补充意见,每个都有自己的类型字符串。关于定义定制布局的更多信息,请参见[自定义布局](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/CreatingCustomLayouts/CreatingCustomLayouts.html#//apple_ref/doc/uid/TP40012334-CH5-SW1)。
 
 登记是一次性事件,必须在你尝试之前出列任何单元或视图。你注册之后,您可以根据需要出列尽可能多的单元或视图不需要再次对准他们。这不是建议您更改注册信息后处理一个或多个项目。最好是登记你的单元和视图,就方便多了。
+
+### 出队和配置单元和视图
+数据源对象负责提供单元和视图当涉及他们的集合视图。为此UICollectionViewDataSource协议包含两个方法:collectionView:cellForItemAtIndexPath:collectionView:viewForSupplementaryElementOfKind:didselectrowatindexpath:。因为单元是一个必需的元素集合视图,您的数据源必须实现collectionView:cellForItemAtIndexPath:方法,但collectionView:viewForSupplementaryElementOfKind:didselectrowatindexpath:方法是可选的,并且依赖于类型的布局。在这两种情况下,您的实现这些方法遵循一个非常简单的模式:
+
+* 出队适当类型的单元或视图使用dequeueReusableCellWithReuseIdentifier:forIndexPath:dequeueReusableSupplementaryViewOfKind:withReuseIdentifier:forIndexPath:方法。　　
+* 配置视图使用索引路径指定的数据。　　
+* 返回查看。
+
+出队过程是为了减轻你的责任,你不用去创建一个单元或视图。只要你注册一个单元或视图之前,出队方法保证永远不会返回nil。如果没有给定类型的单元或视图重用队列,出队的方法是创建一个使用故事板或者使用类或nib文件你注册过的。
+
+出列过程的细胞回到你应该处于原始状态,可以配置了新的数据。必须创建一个细胞或视图,出列过程创建和初始化使用正常的过程,通过加载视图从故事板或nib文件或通过创建一个新的实例并使用initWithFrame:初始化方法。相比之下,一个项目不是从头开始创建的,但不是从重用检索队列可能已经包含数据从先前的使用。在这种情况下,出列方法调用prepareForReuse方法的项目给它一个机会返回到原始状态。当你实现一个自定义单元或视图类,您可以覆盖这个方法重置属性的默认值和执行任何额外的清理。
+
+
+您的数据源出列视图之后,它配置视图的新数据。您可以使用索引路径传递到数据源的方法来定位适当的数据对象,然后应用对象的数据视图。配置视图后,从你的方法,你返回它。清单2显示了一个简单的例子,如何配置一个单元。单元出队后,单元的自定义设置的方法标签使用的信息然后返回单元的位置。
+
+`- (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView
+                  cellForItemAtIndexPath:(NSIndexPath *)indexPath {
+   MyCustomCell* newCell = [self.collectionView dequeueReusableCellWithReuseIdentifier:MyCellID
+                                                                          forIndexPath:indexPath];
+ 
+   newCell.cellLabel.text = [NSString stringWithFormat:@"Section:%d, Item:%d", indexPath.section, indexPath.item];
+   return newCell;
+}`
+
+注意:当从数据源返回的视图,总是返回一个有效的视图。返回nil,即使因为某些原因的观点要求不应该显示,导致断言和应用程序终止,因为布局对象预计有效视图将返回的这些方法。
+
