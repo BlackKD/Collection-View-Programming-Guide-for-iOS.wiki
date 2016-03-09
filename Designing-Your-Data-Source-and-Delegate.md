@@ -179,3 +179,43 @@ self.selectedBackgroundView = selectedBGView;`
 
 用户是否选择或取消选择一个单元,单元的选中状态总是改变的最后一件事。选择单元总是在改变单元的结果首先是高亮状态。只有利用序列结束后和任何亮点应用序列中移除,并选中状态细胞的变化。在设计你的单元时,你应该确保你突出的视觉外观和选中状态早意想不到的方式时并不冲突。
 
+### 显示单元格编辑菜单
+当用户执行一个细胞long-tap姿态,集合视图试图显示单元格的编辑菜单。编辑菜单中可用于剪切、复制、粘贴的细胞集合视图。之前,必须满足几个条件编辑菜单可以显示: 　　　　
+
+* 委托必须实现所有三种方法相关处理措施:
+
+[collectionView:shouldShowMenuForItemAtIndexPath:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:shouldShowMenuForItemAtIndexPath:)
+
+[collectionView:canPerformAction:forItemAtIndexPath:withSender:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:canPerformAction:forItemAtIndexPath:withSender:)
+
+[collectionView:performAction:forItemAtIndexPath:withSender:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:performAction:forItemAtIndexPath:withSender:)
+
+* collectionView:shouldShowMenuForItemAtIndexPath:表示细胞的方法必须返回YES。　　
+
+* collectionView:canPerformAction:forItemAtIndexPath:withSender:方法必须返回YES的至少一个所需的行动。集合视图支持以下操作: 　
+
+切: 　　　　
+
+复制: 　　　　
+
+粘贴:
+
+如果这些条件都得到满足,用户选择一个动作从菜单中,集合视图调用委托的collectionView:performAction:forItemAtIndexPath:withSender:方法执行行动显示项。　　　　
+清单2 - 6显示了如何防止一个菜单项出现。在这个例子中,collectionView:canPerformAction:forItemAtIndexPath:withSender:方法阻止削减菜单项出现在编辑菜单。它使用户可以复制粘贴内容,同时这样用户可以插入内容。
+
+`- (BOOL)collectionView:(UICollectionView *)collectionView
+        canPerformAction:(SEL)action
+        forItemAtIndexPath:(NSIndexPath *)indexPath
+        withSender:(id)sender {
+   // Support only copying and pasting of cells.
+   if ([NSStringFromSelector(action) isEqualToString:@"copy:"]
+      || [NSStringFromSelector(action) isEqualToString:@"paste:"])
+      return YES;
+ 
+   // Prevent all other actions.
+   return NO;
+}`
+
+在使用调色板命令的更多信息,见[文本iOS编程指南](https://developer.apple.com/library/ios/documentation/StringsTextFonts/Conceptual/TextAndWebiPhoneOS/Introduction/Introduction.html#//apple_ref/doc/uid/TP40009542)。
+
+
