@@ -125,3 +125,57 @@
 } completion:nil];
 `
 
+### 管理负责选择和视觉亮点
+集合视图默认支持单项选择,可以配置为支持多种条目选择或选择禁用。集合视图检测阀门内部的界限,并相应地强调或选择相应的单元。在大多数情况下,集合视图修改只有一个单元的性质表明它被选中或者突出;它不改变单元的视觉外观,只有一个例外。如果一个细胞的selectedBackgroundView属性包含一个有效的视图,当单元集合视图显示视图或选择突出显示。
+
+清单2 - 4所示的代码可以被纳入你的实现一个自定义集合视图单元促进改变外表的强调和选择状态。单元backgroundView永远是默认视图当单元首次加载时,单元不突出或不选择。selectedBackgroundView属性替换默认的背景视图时单元或选择突出显示。在这种情况下,单元格的背景颜色会由红色变为白色当选择或突出显示。
+
+`UIView* backgroundView = [[UIView alloc] initWithFrame:self.bounds];
+backgroundView.backgroundColor = [UIColor redColor];
+self.backgroundView = backgroundView;
+ 
+UIView* selectedBGView = [[UIView alloc] initWithFrame:self.bounds];
+selectedBGView.backgroundColor = [UIColor whiteColor];
+self.selectedBackgroundView = selectedBGView;`
+
+集合视图的委托为集合视图提供了以下方法来促进高亮显示和选择:
+
+[collectionView:shouldSelectItemAtIndexPath:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:shouldSelectItemAtIndexPath:)
+
+[collectionView:shouldDeselectItemAtIndexPath:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:shouldDeselectItemAtIndexPath:)
+
+[collectionView:didSelectItemAtIndexPath:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:didSelectItemAtIndexPath:)
+
+[collectionView:didDeselectItemAtIndexPath:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:didDeselectItemAtIndexPath:)
+
+
+[collectionView:shouldHighlightItemAtIndexPath:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:shouldHighlightItemAtIndexPath:)
+
+[collectionView:didHighlightItemAtIndexPath:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:didHighlightItemAtIndexPath:)
+
+[collectionView:didUnhighlightItemAtIndexPath:](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewDelegate_protocol/index.html#//apple_ref/occ/intfm/UICollectionViewDelegate/collectionView:didUnhighlightItemAtIndexPath:)
+
+这些方法为您提供许多机会来调整突出显示/选择后果的集合视图所需的精确规格。　　　　
+
+举个例子,如果你喜欢画自己单元的选择状态,你可以离开selectedBackgroundView属性设置为零,并应用任何视觉改变单元使用您的委托对象。您将应用的视觉变化collectionView:didSelectItemAtIndexPath::方法和删除它们collectionView:didDeselectItemAtIndexPath:方法。　　　　
+
+如果你喜欢自己画高亮状态,您可以重写collectionView:didHighlightItemAtIndexPath:collectionView:didUnhighlightItemAtIndexPath:委托方法,使用它们来应用你的亮点。如果你还在selectedBackgroundView属性指定一个视图,你应该让你的修改内容的单元,以确保你的视图是可视的。清单2 - 5显示了一个简单的方式改变突出使用内容视图的背景颜色。
+
+`- (void)collectionView:(UICollectionView *)colView didHighlightItemAtIndexPath:(NSIndexPath *)indexPath {
+    UICollectionViewCell* cell = [colView cellForItemAtIndexPath:indexPath];
+    cell.contentView.backgroundColor = [UIColor blueColor];
+}
+ 
+- (void)collectionView:(UICollectionView *)colView didUnhighlightItemAtIndexPath:(NSIndexPath *)indexPath {
+    UICollectionViewCell* cell = [colView cellForItemAtIndexPath:indexPath];
+    cell.contentView.backgroundColor = nil;
+}`
+
+之间有一个微妙但重要的区别单元高亮状态,选中状态。高亮显示的状态是一种过渡状态,您可以使用可见突出应用于单元,而用户的手指仍在触摸设备。这种状态只在集合视图设置为YES单元跟踪触摸事件。当触摸事件停止,高亮显示的状态没有返回值。相比之下,只选中的状态改变ended-specifically一系列触摸事件之后,当这些触摸事件表明,用户试图选择单元。
+
+图2 - 3展示了一系列步骤发生在用户触摸一个未经选择的单元。最初的代表事件导致集合视图改变细胞的高亮状态不错,尽管这样做并不会自动改变单元的外观。如果最后的润色事件发生在单元中,高亮显示的状态回到没有和集合视图更改所选国家是的。当用户选中的状态变化,集合视图显示了视图单元selectedBackgroundView属性,但这是唯一的视觉变化的集合视图。其他视觉变化必须由你的委托对象来执行。
+
+![Tracking touches in a cell](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/cell_selection_semantics_2x.png)
+
+用户是否选择或取消选择一个单元,单元的选中状态总是改变的最后一件事。选择单元总是在改变单元的结果首先是高亮状态。只有利用序列结束后和任何亮点应用序列中移除,并选中状态细胞的变化。在设计你的单元时,你应该确保你突出的视觉外观和选中状态早意想不到的方式时并不冲突。
+
