@@ -48,3 +48,10 @@ tapGesture.delaysTouchesBegan = YES;
 tapGesture.numberOfTapsRequired = 2;
 [self.collectionView addGestureRecognizer:tapGesture];
 `
+
+###操纵单元和视图 
+你如何使用手势识别器来操纵单元和视图依赖于类型的操作计划。可以在执行简单的插入和删除操作方法的标准手势识别器。但是如果你计划更复杂的操作,您可能需要定义一个自定义手势识别器自己来跟踪触摸事件。
+
+一种类型的操作,需要自定义手势识别器细胞集合视图中从一个位置移到另一个地方。将单元最直接的方法是从集合视图(暂时)删除它,使用手势识别器拖在一个可视化表示的单元,然后在其新位置插入单元时触摸事件结束。所有这一切需要自己管理触摸事件,与布局密切合作对象来确定新插入的位置,操纵数据源发生变化,然后插入项目在新位置。　　　　
+
+关于创建自定义手势识别器的更多信息,请参见[事件处理指南iOS](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Introduction/Introduction.html#//apple_ref/doc/uid/TP40009541)。
