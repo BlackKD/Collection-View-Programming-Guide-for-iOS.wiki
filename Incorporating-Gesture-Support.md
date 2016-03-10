@@ -38,3 +38,13 @@
 
 关于创建手势识别器的更多信息,学习他们的视图,看[Event Handling Guide for iOS.](https://developer.apple.com/library/ios/documentation/EventHandling/Conceptual/EventHandlingiPhoneOS/Introduction/Introduction.html#//apple_ref/doc/uid/TP40009541)
 
+### 使用默认的动作行为
+UICollectionView类强调和选择监听单一接口发起的委托方法。如果你想添加自定义开发或长按手势集合视图,配置你的手势识别器的值集合视图已经使用不同的值。例如,您可以配置一个点击手势识别器进行回应。
+
+清单4 - 2显示了如何使集合视图响应你的手势而不是倾听细胞选择/高亮显示。因为集合视图不使用手势识别器来启动其委托方法,您的自定义手势识别器被推迟优先于默认选择监听器注册其他的触摸事件通过设置delaysTouchesBegan财产的手势识别器是或取消触摸事件的手势识别器的cancelsTouchesInView属性设置为YES。只要点击注册,先看看你的手势识别器应该优先。如果输入手势识别器是无效的,那么委托方法将称为正常。
+
+`UITapGestureRecognizer* tapGesture = [[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(handleTapGesture:)];
+tapGesture.delaysTouchesBegan = YES;
+tapGesture.numberOfTapsRequired = 2;
+[self.collectionView addGestureRecognizer:tapGesture];
+`
