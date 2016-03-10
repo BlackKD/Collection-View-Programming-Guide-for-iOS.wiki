@@ -15,3 +15,18 @@
 
 > 重要:至少,您必须指定单元的宽度和高度。如果你不,你的项目默认的宽度和高度为0,永远不会是可见的。
 
+### 自定义流布局属性
+
+流布局对象公开几个属性配置你的内容的外观。设置时,这些属性应用于所有项目同样的布局。例如,设置单元格大小使用itemSize流布局对象的属性使所有的单元有相同的大小。　　　　
+
+如果你想要不同的间距或大小项目动态,可以使用的方法UICollectionViewDelegateFlowLayout协议。你实现这些方法在同一委托对象分配给集合视图本身。如果一个给定的方法存在,流动布局对象调用方法,而不是使用固定值。您的实现必须返回相应的值的集合中的项目视图。
+
+### 指定项目大小的流动布局
+如果所有的项目集合视图是相同的大小,分配适当的宽度和高度值itemSize流布局对象的属性。(总是指定物品的大小分。)这是最快的方式来配置布局对象内容的大小不会变化。　　　　
+
+如果你想为你的单元指定不同的大小,你必须实现collectionView:布局:sizeForItemAtIndexPath:方法集合视图委托。您可以使用所提供的索引路径信息返回相应项的大小。在布局、布局对象流中心项目垂直于同一条直线,如图3 - 2所示。项目的整体高度或宽度线由最大的项维度决定。
+
+![ Items of different sizes in the flow layout](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/flow_horiz_layout_uneven_2x.png)
+
+> 当你为单元指定不同大小,一行物品的数量可以从线间各不相同。
+
