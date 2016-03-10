@@ -38,3 +38,20 @@ prepareLayout方法是你的机会,需要执行任何计算来确定细胞的位
 布局完成之后,你的单元和视图的属性保持不变,直到你或集合视图的布局将会失效。布局对象的调用invalidateLayout方法导致布局过程重新开始,开始一个新的调用prepareLayout方法。集合视图还可以在滚动你的布局自动失效。如果用户滚动内容,集合视图调用布局对象的shouldInvalidateLayoutForBoundsChange:如果是的方法和无效方法返回的布局。
 
 > 记住调用invalidateLayout方法不立即开始布局更新过程很有用。仅仅标志着布局方法和数据是不一致的,需要被更新。下一个视图更新周期期间,集合视图查看其布局是否已经用过了,如果是更新它。事实上,你可以多次调用invalidateLayout方法在不触发立即接二连三的布局更新每一次。
+
+### 创建布局属性
+
+你的布局属性对象负责UICollectionViewLayoutAttributes类的实例。这些实例可以在各种不同的方法创建在您的应用程序。当你的应用程序不处理成千上万的项目,创建这些实例是有意义的而准备的布局,因为布局信息可以缓存和引用,而不是计算。如果预先计算的所有属性的成本超过缓存的应用程序的好处,同样容易创建当他们请求中的属性。　　　　
+
+无论如何,在创建UICollectionViewLayoutAttributes类的新实例时,使用下面的类方法之一: 　
+　　　
+1. layoutAttributesForCellWithIndexPath: 　　
+1. layoutAttributesForSupplementaryViewOfKind:withIndexPath: 　　
+1. layoutAttributesForDecorationViewOfKind:withIndexPath:
+
+你必须使用正确的类方法基于视图显示的类型,因为信息请求的集合视图使用适当的类型的视图从数据源对象。使用不正确的方法在错误的地方和你的布局没有出现的地方使集合视图创建错误的视图。
+
+创建每个属性对象后,相应的视图设置相关的属性。至少,设置视图的大小和位置的布局。在布局的视图重叠的情况下,分配一个值zIndex属性,以确保一致的顺序重叠的观点。其他属性允许你控制细胞的可见性或外观或视图,可以根据需要改变。如果标准属性类不适合应用程序的需要,你可以存储其他子类和扩大每个视图的信息。当子类化布局属性,它要求你实现isEqual:方法比较您的自定义属性,因为集合视图使用这种方法对它的一些操作。　　　　
+
+关于布局属性的更多信息,请参见[UICollectionViewLayoutAttributes类参考](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewLayoutAttributes_class/index.html#//apple_ref/doc/uid/TP40012183)。
+
