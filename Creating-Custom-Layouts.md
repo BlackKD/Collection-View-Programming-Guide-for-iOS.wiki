@@ -89,3 +89,20 @@ prepareLayout方法是你的机会,需要执行任何计算来确定细胞的位
 `self.collectionView.collectionViewLayout = [[MyCustomLayout alloc] init];`
 
 否则,从你的故事板,打开文档大纲面板,并选择您的集合视图(控制器)的下拉菜单中列出。与选择的集合视图,打开属性检查器工具面板,和下面部分标记集合视图改变布局选项从流到自定义。下面的选项类从滚动方向的变化,现在,你可以选择定制布局类。
+
+## 使您的自定义布局更迷人
+为每个单元提供布局属性和视图布局过程中是必需的,但也有其他的行为可以用您的自定义布局改善用户体验。实施这些行为是可选的,但是建议您这样做。
+
+### 通过补充提升内容的观点
+补充观点分开集合视图的细胞,有其自己的一套布局属性。像单元一样,这些视图提供的数据源对象,但是他们的目的是提高你的应用的主要内容。例如,UICollectionViewFlowLayout使用补充页眉和页脚视图部分。另一个应用程序可以使用补充的观点给每个单元 自己的文本标签来显示该细胞的信息。像集合视图细胞,补充视图进行回收过程优化的资源使用的集合视图。因此,你的应用程序中使用的所有补充视图应该从UICollectionReusableView类再细分。
+
+辅助视图添加到布局的步骤如下: 　　　　
+
+1. 注册你的辅助视图集合视图的布局对象使用registerClass:forSupplementaryViewOfKind:withReuseIdentifier:或registerNib:forSupplementaryViewOfKind:withReuseIdentifier:方法。　　
+1. 在您的数据源,实现collectionView:viewForSupplementaryElementOfKind:didselectrowatindexpath:。因为这些观点是可重用的,叫dequeueReusableSupplementaryViewOfKind:withReuseIdentifier:forIndexPath:出列,或创建新的可重用视图和任何必要的数据集返回之前。　　
+1. 创建布局属性对象为你补充的观点就像你做的细胞。　　
+1. 包括这些布局属性返回的数组中的对象属性layoutAttributesForElementsInRect:方法。　　
+1. 实现layoutAttributesForSupplementaryViewOfKind:didselectrowatindexpath:retu方法
+
+创建对象的属性补充视图的过程在您的自定义布局几乎相同的细胞的过程,但不同一个自定义布局可以有多个类型的补充意见,但仅限于一种类型的细胞。这是因为补充的观点是为了提高主要内容,因此分开。有很多方法应用的内容可以补充,所以每个辅助视图的方法指定哪一种观点是写给区别于他人,让你的布局基于其类型正确地计算它的属性。注册时使用的辅助视图,您提供的字符串使用布局对象区分别人的视图。一个例子，将补充的视图纳入您的自定义布局,在你的默认布局结合辅助视图，参考[Incorporating Supplementary Views](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/AWorkedExample/AWorkedExample.html#//apple_ref/doc/uid/TP40012334-CH8-SW2)
+
