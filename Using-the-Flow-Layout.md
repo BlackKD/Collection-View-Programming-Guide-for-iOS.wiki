@@ -46,3 +46,42 @@
 
 与其他流布局属性,您可以使用固定间距值或动态变化的值。行间距为一节节的基础上处理项目。因此,线和内部项目间距是相同的所有的物品在一个给定的部分但部分之间可能会有所不同。设置静态间距的使用minimumLineSpacing和minimumInteritemSpacing属性流布局对象或使用collectionView:布局:minimumLineSpacingForSectionAtIndex:collectionView:布局:minimumInteritemSpacingForSectionAtIndex:集合视图委托的方法。
 
+### 使用部分插入调整内容的边缘
+插入部分的可用空间是一种调整布局单元的方式。您可以使用插页插入空间后一节的页眉前视图和页脚视图。您还可以使用插入周围空间的内容。图3 - 5演示了插入如何影响垂直滚动流中的一些内容布局。
+
+![ Section insets change the available space for laying out cells](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/flow_section_insets_2x.png)
+
+因为插入减少可用的空间布局单元,您可以使用它们来限制单元的数量在一个给定的流中。指定的插入的滚动方向收缩每一行空间的一种方式。如果你把这些信息与一个合适的单元尺寸进行控制,你可以控制每一行单元的数量在。
+
+### 知道什么时候划分流布局
+
+虽然您可以非常有效地使用没有子类化的流布局,还有的时候你可能需要子类所需要的行为。表3 - 1列出了一些场景的子类化UICollectionViewFlowLayout必须达到期望的效果。
+
+* 你想要为你的布局添加新的补充视图
+> 标准流程布局类只支持部分页眉和页脚部分的观点,也没有展示的视图。
+以支持额外的补充和展示的视图,你至少需要覆盖以下方法: 　　
+1. layoutAttributesForElementsInRect(必需): 　　
+1. layoutAttributesForItemAtIndexPath(必需): 　　
+1. layoutAttributesForSupplementaryViewOfKind:didselectrowatindexpath:(支持新补充的观点) 　　
+1. layoutAttributesForDecorationViewOfKind:didselectrowatindexpath:(支持新的装饰视图) 　　
+
+在你的layoutAttributesForElementsInRect:方法中,您可以调用super布局属性的单元,然后添加任何新的补充或展示的属性视图中指定的矩形。使用其他方法来提供属性需求。　　
+信息提供属性视图布局时,看到创建布局属性和提供服务于已给矩形项目的布局。
+
+* 你想调整被返回的流布局的布局属性
+> 覆盖layoutAttributesForElementsInRect:方法和任何方法返回布局属性。你的方法的实现应该叫super,修改父类所提供的属性,然后返回。　　本系列深入这些方法需要什么,看到创建布局属性和提供在一个给定的矩形布局属性项。
+
+* 您想要添加新的单元和视图布局属性
+> 创建一个自定义子类UICollectionViewLayoutAttributes和添加任何您需要的属性来表示您的自定义布局信息。　　
+子类UICollectionViewFlowLayout和覆盖layoutAttributesClass方法。在你实现的方法,返回您的自定义子类。　　
+你也应该覆盖layoutAttributesForElementsInRect:方法,layoutAttributesForItemAtIndexPath:方法,和任何其他方法返回布局属性。在定制实现中,你应该设定的值定义任何自定义属性。
+
+* 你想为被插入或删除项目指定初始或最后的位置
+* 默认情况下,一个简单的为消失的项目创建动画被插入或删除。要创建自定义动画,必须覆盖的部分或全部以下方法: 　　1. initialLayoutAttributesForAppearingItemAtIndexPath: 　　1. initialLayoutAttributesForAppearingSupplementaryElementOfKind:didselectrowatindexpath: 　　1. initialLayoutAttributesForAppearingDecorationElementOfKind:didselectrowatindexpath: 　　1. finalLayoutAttributesForDisappearingItemAtIndexPath: 　　1. finalLayoutAttributesForDisappearingSupplementaryElementOfKind:didselectrowatindexpath: 　　1. finalLayoutAttributesForDisappearingDecorationElementOfKind:didselectrowatindexpath: 　　
+在你实现这些方法,指定属性之前你希望每个视图后被插入或删除。流布局对象使用您提供的属性动画插入和删除。
+如果你重写这些方法,还建议您覆盖prepareForCollectionViewUpdates:和finalizeCollectionViewUpdates方法。您可以在当前周期使用这些方法来跟踪哪些项目被插入或删除。　　
+如何插入和删除工作的更多信息,参见[Making Insertion and Deletion Animations More Interesting.](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/CreatingCustomLayouts/CreatingCustomLayouts.html#//apple_ref/doc/uid/TP40012334-CH5-SW13)。
+
+实例中,正确的做法是从头开始创建一个自定义布局。在你决定这样做,之前花时间去考虑是否真的是必要的。流布局提供了大量的可定制的行为,适合许多不同种类的布局,因为它提供给你,它是易于使用和包含大量的优化效率。然而,这一切并不是说你不应该创建一个自定义布局,因为在某些情况下,这样做绝对有意义。流布局限制滚动方向一个方向,所以,如果你的布局包含的内容比屏幕的范围延伸的更远,两个方向,一个自定义布局实现更有意义。创建一个自定义布局和布局是正确的决定,如果你不是一个网格或涂布生产线布局,正如上述所描述，或者如果你得布局中的项目移动的很频繁使得划分这个流布局是比创建你自己的更加复杂。
+
+更多信息关于原始的布局，请看[Creating Custom Layouts](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/CreatingCustomLayouts/CreatingCustomLayouts.html#//apple_ref/doc/uid/TP40012334-CH5-SW1)
