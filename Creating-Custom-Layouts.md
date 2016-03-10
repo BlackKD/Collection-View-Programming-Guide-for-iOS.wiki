@@ -74,3 +74,18 @@ prepareLayout方法是你的机会,需要执行任何计算来确定细胞的位
 
 一个特定的例子,一个如何实现layoutAttributesForElementsInRect:看[Providing Layout Attributes](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/AWorkedExample/AWorkedExample.html#//apple_ref/doc/uid/TP40012334-CH8-SW9)。
 
+### 提供布局属性需求
+集合视图定期询问你的布局对象提供属性以外的个别项目正式布局过程。例如,集合视图要求这些信息为一个项目配置插入和删除时的动画效果。布局对象必须准备为每个单元提供布局属性,辅助视图和展示它支持的视图。这可以通过重写下列方法: 　　　　
+
+1. layoutAttributesForItemAtIndexPath: 　　
+1. layoutAttributesForSupplementaryViewOfKind:didselectrowatindexpath: 　　
+1. layoutAttributesForDecorationViewOfKind:didselectrowatindexpath:
+
+实现这些方法的检索当前布局给定单元或视图的属性。每一个自定义布局对象预计实现layoutAttributesForItemAtIndexPath:方法。如果你的布局不包含任何补充观点,您不需要覆盖layoutAttributesForSupplementaryViewOfKind:didselectrowatindexpath:方法。同样的,如果它不包含装饰视图,您不需要覆盖layoutAttributesForDecorationViewOfKind:didselectrowatindexpath:方法。返回属性时,你不应该更新布局属性。如果你需要改变布局信息,布局对象失效,让它在随后的布局周期更新数据。
+
+### 使用连接您的自定义布局
+有两种方法可以联系您的自定义集合视图布局:以编程方式或通过故事板。集合视图链接通过一个可写属性,其布局collectionViewLayout。设置布局定制实现,设置你的集合视图的布局属性定制布局对象的一个实例。清单5 - 1显示了所需的代码。
+
+`self.collectionView.collectionViewLayout = [[MyCustomLayout alloc] init];`
+
+否则,从你的故事板,打开文档大纲面板,并选择您的集合视图(控制器)的下拉菜单中列出。与选择的集合视图,打开属性检查器工具面板,和下面部分标记集合视图改变布局选项从流到自定义。下面的选项类从滚动方向的变化,现在,你可以选择定制布局类。
