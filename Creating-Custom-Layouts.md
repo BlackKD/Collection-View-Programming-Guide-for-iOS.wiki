@@ -106,3 +106,40 @@ prepareLayout方法是你的机会,需要执行任何计算来确定细胞的位
 
 创建对象的属性补充视图的过程在您的自定义布局几乎相同的细胞的过程,但不同一个自定义布局可以有多个类型的补充意见,但仅限于一种类型的细胞。这是因为补充的观点是为了提高主要内容,因此分开。有很多方法应用的内容可以补充,所以每个辅助视图的方法指定哪一种观点是写给区别于他人,让你的布局基于其类型正确地计算它的属性。注册时使用的辅助视图,您提供的字符串使用布局对象区分别人的视图。一个例子，将补充的视图纳入您的自定义布局,在你的默认布局结合辅助视图，参考[Incorporating Supplementary Views](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/AWorkedExample/AWorkedExample.html#//apple_ref/doc/uid/TP40012334-CH8-SW2)
 
+### 包括在您的自定义布局装饰的布局
+装饰的视图是视觉展示增强集合视图的外观布局。与单元和补充意见,装饰的视图仅提供视觉内容,因此独立于数据源。您可以使用它们来提供自定义背景,填写单元周围的空间,甚至如果你想模糊的细胞。装饰视图定义和管理完全由布局对象,不与集合视图的数据源对象交互。
+
+添加装饰视图布局,做到以下几点:
+
+1. 注册您的装饰与布局对象视图使用registerClass:forDecorationViewOfKind:或registerNib:forDecorationViewOfKind:方法。尽管这种方法类似于注册单元和补充视图,记住注册装饰的观点发生在布局对象,不是在数据源。　　
+1. 在你的布局对象的layoutAttributesForElementsInRect:方法,为您的装饰创建属性视图同样为你的单元和补充视图。　　
+1. 实现layoutAttributesForDecorationViewOfKind:didselectrowatindexpath:方法在你的布局对象并返回当被问及装饰的属性视图。　　
+1. 可选地,实现initialLayoutAttributesForAppearingDecorationElementOfKind:didselectrowatindexpath:finalLayoutAttributesForDisappearingDecorationElementOfKind:didselectrowatindexpath:外观和消失方法来处理动画。
+更多的资料请查看[Making Insertion and Deletion Animations More Interesting](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/CreatingCustomLayouts/CreatingCustomLayouts.html#//apple_ref/doc/uid/TP40012334-CH5-SW13)
+
+装饰视图的创建过程是不同于单元和补充视图的过程。注册一个类或nib文件是你所需要做的,以确保装饰创建视图时是必要的。因为他们是纯粹的视觉,装饰的视图是不需要任何配置超出已经做的nib文件或对象的initWithFrame:提供方法。由于这个原因,当需要装饰的视图是,集合视图为您创建和应用属性提供的布局对象。任何装饰的视图仍然应该UICollectionReusableView因为布局的一个子类对象使用的回收机制为其装饰的视图。
+
+> 在创建装饰的属性视图时,不要忘记考虑zIndex属性。你可以使用zIndex属性层装饰背后的视图(或者,如果你喜欢,前面的)显示单元和补充视图。
+
+### 进行插入和删除动画更有趣
+插入和删除单元和视图布局提出了一个有趣的挑战。插入一个单元可能导致其他单元和视图的布局变化。尽管布局对象知道如何变换现有单元和视图从当前位置到新地点,但是是它没有当前位置的单元被插入前。而不是插入新的没有动画的单元,集合视图要求布局对象提供一组初始属性使用动画。同样的,当一个单元被删除,集合视图要求最终属性的布局对象提供一组用于端点的动画。
+
+为了了解初始属性的工作,它有助于从一个例子中分析。开始布局(图5 - 3)显示一个最初的集合视图仅包含三个单元。当插入一个新单元,集合视图布局对象提供初始属性要求单元被插入。在这种情况下,布局对象集的初始位置单元集合视图的中间和其α值设置为0来掩盖它。在动画,这个新单元似乎淡入和从集合视图的中心移动到右下角的最终位置。
+
+![Specifying the initial attributes for an item appearing onscreen](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/custom_insert_animations_2x.png)
+
+清单5显示了代码可以使用指定的初始属性插入单元从图5 - 3。该方法集的位置单元集合视图的中心,使其透明。布局对象将提供的最终位置和α单元作为正常布局过程的一部分。
+
+`- (UICollectionViewLayoutAttributes *)initialLayoutAttributesForAppearingItemAtIndexPath:(NSIndexPath *)itemIndexPath {
+   UICollectionViewLayoutAttributes* attributes = [self layoutAttributesForItemAtIndexPath:itemIndexPath];
+   attributes.alpha = 0.0;
+ 
+   CGSize size = [self collectionView].frame.size;
+   attributes.center = CGPointMake(size.width / 2.0, size.height / 2.0);
+   return attributes;
+}`
+
+> 清单5 - 2将动画所有细胞插入时,之前已经存在的三个单元格插入第四也从集合视图的中心开始移动。动画只有单元被插入,检查项的索引路径匹配项的索引路径传递到prepareForCollectionViewUpdates:方法,只有执行动画并且如果找到匹配。否则,返回调用返回的父类属性initialLayoutAttributesForAppearingItemAtIndexPath方法:。
+
+处理的过程删除插入的过程相同,除了指定的最终属性而不是最初的属性。从前面的例子,如果你使用相同的属性,使用插入单元时,删除单元会导致它淡出而搬到集合视图的中心。有六个方法可用在UICollectionViewLayout中，单独的方法(用于初始和最终属性)项目,补充视图,和装饰的视图。
+
