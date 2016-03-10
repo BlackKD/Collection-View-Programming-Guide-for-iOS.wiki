@@ -135,3 +135,70 @@
     return CGSizeMake(width, height);
 }
 `
+### 提供布局属性
+所有的布局属性对象初始化和缓存,代码是完全准备提供所有的布局信息请求layoutAttributesForElementsInRect:方法。这个方法是第二步在布局过程中,同prepareLayout方法不同,它是必需的。该方法提供了一个矩形,预计布局属性对象数组中包含的任何观点提供的矩形。在某些情况下,收集意见,房子成千上万的物品可能会等到调用此方法只初始化布局属性对象中包含的元素提供的矩形,但这个实现依赖于缓存。因此,layoutAttributesForElementsInRect:方法只需要循环在所有的存储属性和聚集成一个数组返回给调用者。
+
+清单6展示了实现layoutAttributesForElementsInRect:方法。代码遍历所有的子字典包含布局属性对象为特定类型的视图内的主要词典_layoutInformation。subdictionary内的属性检查是否包含在给定的矩形,它们添加到数组中存储的所有属性,矩形,返回检查所有存储属性。
+
+`- (NSArray*)layoutAttributesForElementsInRect:(CGRect)rect {
+    NSMutableArray *myAttributes [NSMutableArray arrayWithCapacity:self.layoutInformation.count];
+    for(NSString *key in self.layoutInformation){
+        NSDictionary *attributesDict = [self.layoutInformation objectForKey:key];
+        for(NSIndexPath *key in attributesDict){
+            UICollectionViewLayoutAttributes *attributes =
+            [attributesDict objectForKey:key];
+            if(CGRectIntersectsRect(rect, attributes.frame)){
+                [attributes addObject:attributes];
+            }
+        }
+    }
+    return myAttributes;
+}`
+
+> 实现layoutAttributesForElementsInRect:永远不要引用视图无论对于一个给定的属性是否可见。记住这种方法提供的矩形不一定是可见的矩形,无论您的实现是什么,它永远不应该假定属性返回可见视图。对于较长的讨论layoutAttributesForElementsInRect:方法,看到提供在一个给定的矩形布局属性项。
+
+### 当要求提供个人属性
+讨论的部分提供布局属性需求,布局对象必须准备返回布局属性对于任何奇异项的任何类型的视图集合视图中的任何时候一旦布局过程完成。有对所有三种views-cells方法,补充意见和装饰目前看法,而应用程序只使用单元,所以唯一的方法需要一个实现暂时layoutAttributesForItemAtIndexPath:方法。
+
+清单6 - 8显示了该方法的实现。它利用字典存储单元,在subdictionary,它返回的属性对象存储在指定的索引路径作为其关键。
+
+`- (UICollectionViewLayoutAttributes *)layoutAttributesForItemAtIndexPath:(NSIndexPath *)indexPath {
+    return self.layoutInfo[@"MyCellKind"][indexPath];
+}`
+
+![The layout so far](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/example_mid_screen_2x.png)
+
+### 补充合作视图
+在其当前状态,应用程序显示所有的单元层次意义上的正确,但因为没有线连接的父母和孩子,类图是很难解释的。在绘制线条类细胞连接到他们的孩子,这个程序的实现依赖于自定义视图可以被纳入布局作为补充的观点。设计辅助视图的更多信息,见提升内容通过补充意见。
+
+清单6 - 9显示了代码行,可以纳入prepareLayout包括辅助视图的实现。创建属性对象的小区别单元和补充意见,补充意见的方法需要一个字符串标识符告诉什么样的辅助视图的属性对象。这是因为一个自定义的布局可以有多个不同类型的补充视图,而每个布局可以只有一个类型的单元。
+
+`// create another dictionary to specifically house the attributes for the supplementary view
+NSMutableDictionary *supplementaryInfo = [NSMutableDictionary dictionary];
+…
+// within the initial pass over the data, create a set of attributes for the supplementary views as well
+UICollectionViewLayoutAttributes *supplementaryAttributes = [UICollectionViewLayoutAttributes layoutAttributesForSupplementaryViewOfKind:@"ConnectionViewKind" withIndexPath:indexPath];
+[supplementaryInfo setObject: supplementaryAttributes forKey:indexPath];
+…
+// in the second pass over the data, set the frame for the supplementary views just as you did for the cells
+UICollectionViewLayoutAttributes *supplementaryAttributes = [supplementaryInfo objectForKey:indexPath];
+supplementaryAttributes.frame = [self frameForSupplementaryViewOfKind:@"ConnectionViewKind" AtIndexPath:indexPath];
+[supplementaryInfo setObject:supplementaryAttributes ForKey:indexPath];
+...
+// before setting the instance version of _layoutInformation, insert the local supplementaryInfo dictionary into the local layoutInformation dictionary
+[layoutInformation setObject:supplementaryInfo forKey:@"ConnectionViewKind"];`
+
+因为辅助视图的代码类似于单元,将这段代码纳入prepareLayout方法很简单。代码使用了相同的缓存机制为补充的观点是单元,使用另一个词典专门为ConnectionViewKind补充的观点。如果你要添加多一种辅助视图中,您将创建另一个字典的视图,并将这些代码行添加这样的观点,。但在这种情况下,只需要一种辅助视图布局。在初始化的代码单元布局属性,这个实现使用自定义frameForSupplementaryViewOfKind:didselectrowatindexpath:方法确定辅助视图的框架是基于什么样的视图。所示的自定义adjustFramesOfChildrenAndConnectorsForClassAtIndexPath:所示的自定义adjustFramesOfChildrenAndConnectorsForClassAtIndexPath:记住prepareLayout方法的实现需要合并的调整补充观点相关的类层次结构布局。
+
+在示例代码的情况下,没有什么需要修改layoutAttributesForElementsInRect:实现,因为它是用来遍历所有的属性存储在主字典。只要辅助视图属性被添加到主字典,layoutAttributesForElementsInRect的提供的实现:是否按预期运行。
+
+最后,是单元的情况下,集合视图可以请求随时补充特定的视图属性视图。因此,实现layoutAttributesForSupplementaryElementOfKind:didselectrowatindexpath:是必需的。　　　　
+清单6 - 10显示的实现方法,它是几乎相同的layoutAttributesForItemAtIndexPath:。作为例外,使用提供的字符串,而不是硬编码到返回值类型的视图允许您使用多个辅助视图在您的自定义布局。
+
+`- (UICollectionViewLayoutAttributes *) layoutAttributesForSupplementaryViewOfKind:(NSString *)kind atIndexPath:(NSIndexPath *)indexPath {
+    return self.layoutInfo[kind][indexPath];
+}
+`
+
+###扼要重述 
+通过包括补充意见,你现在有一个布局对象充分复制一个类层次图。在最后一个实现中,您可能需要调整合并到您的自定义布局以节省空间。这个例子探讨了什么是真实的,基地implmentation的自定义集合视图布局的样子。集合视图是非常健壮的,并提供更多的能力比。突出显示和选择(甚至动画)单元移动时,插入,或删除都是简单的改进,可以纳入你的应用。将您的自定义布局更上一层楼,看看最后的几节创建自定义布局。
