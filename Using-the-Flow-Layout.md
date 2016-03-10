@@ -30,3 +30,19 @@
 
 > 当你为单元指定不同大小,一行物品的数量可以从线间各不相同。
 
+### 指定项目和流之间的空间
+
+使用流布局,您可以指定项目之间的最小间距相同的流和连续的流之间的最小间距。请记住,您提供的间距只有最小间距。因为它列出了内容,布局对象可能会增加物品之间的间距大于一个指定的值。当项目被提出是不同的大小布局对象可能同样增加实际的行间距。
+
+在布局中,流动布局对象将条目添加到当前行,直到没有足够的空间来适应整个项目。如果行就足以适合不可或缺的条目的数量没有多余的空间,然后项目之间的空间就等于最小间距。结束时如果有多余的空间,布局对象增加了interitem间距直到线边界内的物品适合均匀,如图3 - 3所示。增加间距提高项目的整体外观,防止大的差距在每一行的结束。
+
+![Actual spacing between items may be greater than the minimum](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/flow_item_spacing_2x.png)
+
+对于内部流间距,流动布局对象使用相同的技术,它为项目间距服务。如果所有的项目都是一样的大小,布局能够尊重绝对最小线间距值,所有项目在一行似乎间隔从下一行的项目。如果项目是不同的尺寸,实际的个别项目之间的间距可以有所不同。　　　　
+
+图3 - 4说明发生了什么使得项目时最小线间距的大小不同。用不同大小的物品,流动布局对象选择的项目每一行的维度在滚动方向上是最大的。例如,在一个垂直滚动的布局中,它看起来在每一行项目的最大高度。然后将这些物品之间的间距设置为最小值。如果物品在不同的部分,如图,实际的流之间的间距远大于最小值。
+
+![Line spacing varies if items are of different sizes](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/flow_line_spacing_2x.png)
+
+与其他流布局属性,您可以使用固定间距值或动态变化的值。行间距为一节节的基础上处理项目。因此,线和内部项目间距是相同的所有的物品在一个给定的部分但部分之间可能会有所不同。设置静态间距的使用minimumLineSpacing和minimumInteritemSpacing属性流布局对象或使用collectionView:布局:minimumLineSpacingForSectionAtIndex:collectionView:布局:minimumInteritemSpacingForSectionAtIndex:集合视图委托的方法。
+
