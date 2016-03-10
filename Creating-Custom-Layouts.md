@@ -143,3 +143,20 @@ prepareLayout方法是你的机会,需要执行任何计算来确定细胞的位
 
 处理的过程删除插入的过程相同,除了指定的最终属性而不是最初的属性。从前面的例子,如果你使用相同的属性,使用插入单元时,删除单元会导致它淡出而搬到集合视图的中心。有六个方法可用在UICollectionViewLayout中，单独的方法(用于初始和最终属性)项目,补充视图,和装饰的视图。
 
+### 改善你的布局滚动体验
+您的自定义布局对象可以影响的滚动行为集合视图创建一个更好的用户体验。scrolling-related触摸事件结束时,滚动视图决定最后的安息之地滚动内容基于当前速度和减速效果。当集合视图知道位置,它要求其布局对象如果位置应该修改通过调用其targetContentOffsetForProposedContentOffset:withScrollingVelocity:方法。因为它调用这个方法尽管底层内容仍然是移动,您的自定义布局会影响最后的休息点滚动内容。
+
+图5 - 4演示了如何使用你的布局对象改变的滚动行为集合视图。假设集合视图抵消从(0,0)和用户开始刷动。滚动的集合视图计算自然会停止并提供价值作为“建议”内容偏移值。你的布局对象可能会改变该值以确保当滚动停止,一个项目集中在可见的范围的集合视图。这个新值成为目标内容偏移和你从targetContentOffsetForProposedContentOffset返回:withScrollingVelocity:方法。
+
+![Changing the proposed content offset to a more appropriate value](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/custom_target_scroll_offset_2x.png)
+
+### 建议实现您的自定义布局
+这里有一些技巧和建议来实现您的自定义布局对象:
+
+1. 考虑使用prepareLayout方法来创建和存储你以后需要UICollectionViewLayoutAttributes对象。集合视图将要求布局属性对象在某一时刻,所以在某些情况下是有意义的创建和存储它们。特别是如果对于那些经常改变你有一个相对较少的物品(几百)或实际的布局属性。
+如果你的布局需要管理成千上万的项目,但是,你需要权衡缓存的好处和验算。为适应项目的布局变化很少,缓存通常定期消除了需要再计算复杂的布局信息。大量的固定大小的项目,它可能只是简单计算属性需求。经常和物品的属性变化,你可能会再计算所以在内存中缓存可能会占用额外的空间。
+
+1. 避免子类化UICollectionView。集合视图已很少或根本没有自己的外表。相反,它把所有的观点从数据源对象推出了,并从布局对象布置相关的所有信息。如果你想把物品在三维空间中,正确的方法是实现一个自定义的布局设置每个单元的三维变换,适当的视图。
+
+1. 没有调用visibleCells方法的UICollectionView layoutAttributesForElementsInRect:您的自定义布局对象的方法。项目定位的集合视图一无所知,除了布局对象告诉它。所以要求可见细胞只是将请求转发到您的布局对象。　　
+你的布局对象应该知道项目在内容区域的位置和应该能够在任何时候返回这些物品的属性。在大多数情况下,它应该这样做的。在数量有限的情况下,布局对象可能依赖于数据源中的信息定位项目。例如,布局显示地图上的物品可能检索地图位置的每一项数据来源。
