@@ -55,3 +55,22 @@ prepareLayout方法是你的机会,需要执行任何计算来确定细胞的位
 
 关于布局属性的更多信息,请参见[UICollectionViewLayoutAttributes类参考](https://developer.apple.com/library/ios/documentation/UIKit/Reference/UICollectionViewLayoutAttributes_class/index.html#//apple_ref/doc/uid/TP40012183)。
 
+### 在一个给定的矩形为项目提供布局属性
+
+在最后一步的布局过程中,集合视图调用你的布局对象的layoutAttributesForElementsInRect:方法。这种方法的目的是为每一个单元,补充提供布局属性和展示认为相交指定的矩形。大可滚动的内容区域,集合视图可能只要求目前可见的物品的属性部分的内容区域。在图5 - 2中,当前可见的内容,你的布局对象需要创建属性对象是单元6到20连同第二头视图。你必须准备提供布局属性集合视图的任何部分内容区。这些属性可以用来促进动画插入或删除项目。
+
+![Laying out only the visible views](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/Art/cv_visible_elements_2x.png)
+
+因为layoutAttributesForElementsInRect:方法叫做布局对象的prepareLayout方法后,你应该已经有你需要的大部分信息为了返回或创建所需的属性。实现你的layoutAttributesForElementsInRect:方法遵循这些步骤: 　　　　
+
+1. 遍历数据生成的prepareLayout方法访问缓存属性或创建新的。　　
+1. 检查每个项目的框架是否相交的矩形传递到layoutAttributesForElementsInRect:方法。　　
+1. 对于每个交叉项,添加对应的UICollectionViewLayoutAttributes对象数组。　　
+1. 返回集合视图布局属性的数组。
+
+这取决于你如何管理你的布局信息,您可能创建UICollectionViewLayoutAttributes对象prepareLayout方法或等待,用你的layoutAttributesForElementsInRect:方法。而形成一个实现匹配您的应用程序的需要,记住缓存布局信息的好处。计算新的布局属性反复单元是一项昂贵的操作,可以产生明显的负面影响在你的应用程序的性能。当你的项目集合视图管理很大,也许更有意义(性能)请求时创建布局属性。这仅仅是一种最有意义的找出这对你的应用策略。
+
+> 布局对象还需要能够提供布局属性对个别项目的需求。集合视图可能要求信息以外的正常布局过程有几个原因,包括创建适当的动画。关于提供布局属性需求的更多信息,参见提供布局属性需求。
+
+一个特定的例子,一个如何实现layoutAttributesForElementsInRect:看[Providing Layout Attributes](https://developer.apple.com/library/ios/documentation/WindowsViews/Conceptual/CollectionViewPGforIOS/AWorkedExample/AWorkedExample.html#//apple_ref/doc/uid/TP40012334-CH8-SW9)。
+
